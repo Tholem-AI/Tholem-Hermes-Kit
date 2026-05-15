@@ -19,7 +19,7 @@ Copy this file to your project root. Hermes loads `AGENTS.md` automatically when
 1. Follow RIPER sequencing for non-trivial work: Research -> Plan (with innovate checkpoint as needed) -> Execute -> Review.
 2. Treat innovate as a planning checkpoint, not a standalone mandatory phase.
 3. Use `ROADMAP.md` as the canonical active lifecycle surface.
-4. Use the `riper-orchestrator` skill (in `skills/`) to coordinate full RIPER phase handoffs. Invoke it via `delegate_task` when skills are registered, or reference its SKILL.md path for per-project setups.
+4. Use the `riper-orchestrator` skill to coordinate full RIPER phase handoffs.
 5. Agents may move work to `Ready for Review` but must not mark final completion unless both conditions are met:
    - explicit user confirmation, and
    - validation evidence required by the quality policy below.
@@ -60,14 +60,30 @@ Safe default git operations:
 5. Treat `docs/Project-Constraints.md` as the canonical project-constraints documentation surface and keep it aligned with runtime decisions.
 6. Do not treat fallback versions as mandatory policy targets.
 
-## Agent and skill directories
+## Kit skills
 
-- Agents: `agents/` — role-specific agent contracts (SKILL.md files). Invoke with `delegate_task`.
-- Skills: `skills/` — guided workflows (bootstrap, orchestration, roadmap, docs). Invoke with `delegate_task`.
-- Docs: `docs/` — user-facing guidance and reference material.
-- Hooks: `hooks/` — shell scripts for automation patterns (manual execution via `terminal()`, `cronjob()`).
+The kit provides the following skills. They do NOT auto-trigger — invoke them by name in a prompt, via `delegate_task`, or through orchestrator guidance. How they become discoverable (global registration vs. per-project path reference) depends on your installation setup; see INSTALL.md.
 
-**Note:** Agent skills and workflow skills do NOT auto-trigger. They must be explicitly invoked via `delegate_task` calls. Only this AGENTS.md file activates automatically when Hermes loads from the project root.
+### Agent skills (role contracts)
+
+- `research-agent` — Read-only discovery and evidence capture. Use when you need scoped technical investigation before planning or execution.
+- `planner-agent` — Execution-ready plan with innovate checkpoint. Use after research produces evidence-backed findings.
+- `executor-agent` — Implementation slices with validator-gated progression. Use when executing approved plan slices.
+- `reviewer-agent` — Final quality, risk, and release-readiness review. Use after execution before declaring work complete.
+
+### Workflow skills (guided processes)
+
+- `riper-orchestrator` — Coordinates full RIPER phase flow across agents with evidence-first handoffs. Use for non-trivial changes that benefit from structured phase delegation.
+- `bootstrap-project` — Initializes a project from requirements and design artifacts. Use for initial setup or major re-initialization.
+- `roadmap-updater` — Maintains `ROADMAP.md` checkpoints and status progression. Use when translating approved work into roadmap entries.
+- `documentation-maintainer` — Keeps runtime documentation aligned with implemented behavior. Use when docs drift or policy changes are detected.
+
+### Project structure reference
+
+- `agents/` — Role-specific agent SKILL.md files
+- `skills/` — Guided workflow SKILL.md files
+- `docs/` — User-facing guidance and reference material
+- `hooks/` — Shell scripts for automation patterns (invoked via `terminal()`, `cronjob()`, or `execute_code()`)
 
 ## Testing-phase disclaimer
 
