@@ -1,10 +1,14 @@
 # RIPER + Subagents Workflow
 
-This guide explains how to run RIPER using the staged subagent topology in this repository.
+This guide explains how to run RIPER using the staged subagent topology in this kit.
+
+## What Is RIPER?
+
+RIPER is the execution lifecycle defined in AGENTS.md: Research -> Plan (with innovate checkpoint) -> Execute -> Review. It is a workflow pattern, not an automatic trigger. The agent follows RIPER when working on non-trivial tasks.
 
 ## The Problem with Classic RIPER
 
-Traditional RIPER (Research -> Innovate -> Plan -> Execute -> Review) works well for small-to-medium tasks, but struggles with large, multi-file refactors because:
+Traditional RIPER works well for small-to-medium tasks, but struggles with large, multi-file refactors because:
 
 - The main agent's context gets bloated
 - Parallel work is difficult
@@ -12,7 +16,7 @@ Traditional RIPER (Research -> Innovate -> Plan -> Execute -> Review) works well
 
 ## The Solution: RIPER + Subagents
 
-Use role-specific subagents with evidence-first handoffs.
+Use role-specific subagents with evidence-first handoffs. The `riper-orchestrator` skill manages the full workflow.
 
 ### Recommended Subagent Roles
 
@@ -24,112 +28,105 @@ Use role-specific subagents with evidence-first handoffs.
 | Execute | `executor-agent` | Yes | Parallelize only independent workstreams |
 | Review | `reviewer-agent` | No | Final quality gate with severity-ordered findings |
 
-## Recommended Workflow
+## How to Start a RIPER Workflow
 
-### 1. Research Phase (Parallel)
+### Option 1: Use the riper-orchestrator skill (recommended)
 
-Delegate multiple research agents for independent discovery slices:
+If the `riper-orchestrator` skill is registered (Models B/C in INSTALL.md), invoke it:
 
 ```
+Use the riper-orchestrator skill to implement [feature].
+```
+
+The orchestrator skill will guide the agent through all RIPER phases, invoking the appropriate subagents at each step.
+
+### Option 2: Manual phase-by-phase execution
+
+Invoke each phase explicitly:
+
+```
+# Research phase
 delegate_task(
-    goal="Use research-agent to investigate [area A]",
+    goal="Use research-agent to investigate [area]",
+    context="...",
+    toolsets=["file", "search", "web"]
+)
+
+# Plan phase (after reviewing research output)
+delegate_task(
+    goal="Use planner-agent to create execution plan based on research findings",
+    context="[research output]",
+    toolsets=["file", "search"]
+)
+
+# Execute phase (after approving plan)
+delegate_task(
+    goal="Use executor-agent to implement approved plan",
+    context="[approved plan]",
+    toolsets=["terminal", "file"]
+)
+
+# Review phase
+delegate_task(
+    goal="Use reviewer-agent to validate changes against plan",
+    context="[execution output]",
+    toolsets=["terminal", "file"]
+)
+```
+
+### Option 3: Parallel research and execution
+
+For complex tasks, parallelize independent slices:
+
+```
+# Parallel research
+delegate_task(
     tasks=[
         {"goal": "Research authentication flow...", "context": "...", "toolsets": ["file", "search"]},
-        {"goal": "Research database schema...", "context": "...", "toolsets": ["file", "search"]}
+        {"goal": "Research database schema...", "context": "...", "toolsets": ["file", "search"]},
+        {"goal": "Research API contracts...", "context": "...", "toolsets": ["file", "search"]}
     ]
 )
-```
 
-### 2. Innovate Checkpoint Inside Planning
-
-Use the planner-agent to evaluate at least two viable approaches (including baseline when relevant), summarize tradeoffs, and select one approach before plan finalization.
-
-### 3. Plan Phase (Sequential)
-
-The main agent (or `planner-agent`) synthesizes research + innovation into a clear plan with:
-
-- Exact files to modify
-- Order of changes
-- Dependencies
-- Testing strategy
-
-### 4. Execute Phase (Parallel — The Big Win)
-
-Break the approved plan into independent workstreams and run `executor-agent` in parallel only where coupling is low:
-
-```
+# Parallel execution (after plan is approved)
 delegate_task(
-    goal="Execute independent slices in parallel",
     tasks=[
-        {"goal": "Use executor-agent to implement slice A...", "context": "...", "toolsets": ["terminal", "file"]},
-        {"goal": "Use executor-agent to implement slice B...", "context": "...", "toolsets": ["terminal", "file"]}
+        {"goal": "Use executor-agent for slice A...", "context": "...", "toolsets": ["terminal", "file"]},
+        {"goal": "Use executor-agent for slice B...", "context": "...", "toolsets": ["terminal", "file"]}
     ]
 )
 ```
-
-### 5. Review Phase (Sequential)
-
-Use the `reviewer-agent` to validate all changes against the approved plan. Run quality checks and present a final summary.
-
-## Implementation Tips
-
-### Use the riper-orchestrator Skill
-
-The kit includes a `riper-orchestrator` skill that guides RIPER sequencing and evidence-first handoffs:
-
-- Trigger scoped research for non-trivial work
-- Run innovate checkpoint when alternatives materially affect design
-- Enforce milestones and validator gates
-- Require review and documentation continuity checks before closure
-
-Important runtime detail:
-
-- The skill and `agents/` are separate surfaces.
-- The skill guides orchestration behavior; agent files define role contracts.
-- Delegation is prompt-driven, not hard-wired file binding.
-
-### Example Prompt
-
-> Use the riper-orchestrator skill to implement the notification system: run scoped research first, perform innovate checkpoint during planning, execute independent slices in parallel where safe, and finish with reviewer-agent.
-
-### Prompt Crafting for Parallel Execution
-
-For reliable parallel execution behavior, craft prompts with explicit routing and coupling constraints:
-
-- Name the target subagent explicitly (`executor-agent`).
-- Enumerate independent slices by module/path.
-- State coupling guardrails (shared state, shared schema, and migrations remain sequential).
-- Require per-slice handoff outputs before `reviewer-agent` synthesis.
-
-Reusable trigger phrase:
-
-> Execute approved slices in parallel using executor-agent only for independent modules (`<sliceA>`, `<sliceB>`); keep shared-state work sequential; return one handoff per slice using phase/inputs/decision/evidence/open_risks, then run reviewer-agent on merged outputs.
 
 ## Handoff Checklist
 
 At each phase boundary, include:
 
-- `phase`
-- `inputs`
-- `decision`
-- `evidence`
-- `open_risks`
+- `phase` — which RIPER phase completed
+- `inputs` — what information was used
+- `decision` — what was decided and why
+- `evidence` — concrete evidence (file changes, test results, diffs)
+- `open_risks` — unresolved concerns for the next phase
 
 ## When to Skip Subagents
 
-- **Simple tasks** (< 20 lines, single file) — Just use normal RIPER or even direct execution
-- **Tight coupling** — When changes in one file immediately affect another, sequential execution is safer
-- **High-stakes security work** — Sometimes you want the main agent to stay in full control
+- Simple tasks (< 20 lines, single file) — just execute directly
+- Tight coupling — when changes in one file immediately affect another, sequential execution is safer
+- High-stakes security work — sometimes the main agent should stay in full control
 
 ## Best Practices
 
-1. **Parallelize discovery and execution selectively** — Favor independence over speed.
-2. **Keep innovate in planning** — Use planner checkpoint fields for non-trivial changes.
-3. **Always end with Review** — Reviewer output should be severity-first with residual risks.
-4. **Preserve evidence at every handoff** — Missing evidence should block closure.
-5. **Use planning first for larger work** — Approve approach before implementation slices.
+1. Parallelize discovery and execution selectively — favor independence over speed.
+2. Keep innovate in planning — use planner checkpoint fields for non-trivial changes.
+3. Always end with Review — reviewer output should be severity-first with residual risks.
+4. Preserve evidence at every handoff — missing evidence should block closure.
+5. Use planning first for larger work — approve approach before implementation slices.
+
+## Skill Prerequisites
+
+The `riper-orchestrator` skill and agent skills must be discoverable by Hermes. See [INSTALL.md](../INSTALL.md) for installation models. If using Model A (per-project), you must reference skills by path.
 
 ## Related
 
 - [Using Subagents](using-subagents.md)
 - [Using Automation Effectively](using-hooks.md)
+- [Installation Guide](../INSTALL.md)

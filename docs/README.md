@@ -1,17 +1,33 @@
 # Documentation Index
 
-This index maps the top-level documentation for the Tholem Hermes Kit.
+This index maps the documentation for the Tholem Hermes Kit.
+
+## Getting Started
+
+- [README](../README.md) — Project overview and how the kit works
+- [Installation Guide](../INSTALL.md) — Setup, scoping, and how Hermes loads files
 
 ## Core Guides
 
-- [Using Subagents](using-subagents.md): role boundaries, customization workflow, and delegation patterns
-- [Using Automation Effectively](using-hooks.md): deterministic lifecycle controls and safe automation patterns
-- [RIPER + Subagents Workflow](riper-with-subagents.md): phase-driven orchestration with evidence-first handoffs
-- [Bootstrap Flow Deep Dive](bootstrap-flow.md): requirements-driven setup and review gate expectations
+- [Using Subagents](using-subagents.md) — How agent SKILL.md files work and how to invoke them via `delegate_task`
+- [Using Automation Effectively](using-hooks.md) — Hook scripts and their Hermes equivalents
+- [RIPER + Subagents Workflow](riper-with-subagents.md) — Phase-driven orchestration with evidence-first handoffs
+- [Bootstrap Flow Deep Dive](bootstrap-flow.md) — Requirements-driven setup and review gate expectations
 
-## Setup and Governance
+## Governance and Reference
 
-- [Installation Guide](../INSTALL.md): canonical install and quickstart path
-- [Contributing Guide](../CONTRIBUTING.md): maintainer expectations and documentation discipline
-- [Root README](../README.md): project overview and discoverability entrypoint
-- [System Instructions](../AGENTS.md): always-on governance, safety, quality, and constraint policy
+- [System Instructions](../AGENTS.md) — Always-on governance, safety, quality, and constraint policy
+- [Contributing Guide](../CONTRIBUTING.md) — Maintainer expectations and documentation discipline
+- [Hooks Reference](../hooks/README.md) — Shell scripts for automation patterns
+
+## How Things Work (Quick Reference)
+
+| Question | Answer |
+|----------|--------|
+| Does AGENTS.md load automatically? | Yes, when Hermes CWD is the project root. Hermes does NOT walk parent directories for AGENTS.md. |
+| Do agent skills trigger automatically? | No. They are SKILL.md files invoked via `delegate_task` calls. |
+| Do workflow skills trigger automatically? | No. They are SKILL.md files invoked via `delegate_task` calls. |
+| Do hook scripts trigger automatically? | No. They are shell scripts invoked via `terminal()`, `cronjob()`, or `execute_code()`. |
+| How do I make skills discoverable? | Register `agents/` and `skills/` in `skills.external_dirs` (see INSTALL.md). |
+| What is RIPER? | Research -> Plan -> Execute -> Review. A workflow pattern, not an automatic trigger. |
+| Can I use this kit with multiple projects? | Yes, use Hermes profiles (Model C) for isolation. |

@@ -2,7 +2,9 @@
 
 This file defines always-on governance, execution lifecycle, safety, quality, and project-constraint policy for the Tholem Hermes Kit.
 
-Copy this kit into your project root or symlink it. Hermes loads `AGENTS.md` automatically as system instructions.
+Copy this file to your project root. Hermes loads `AGENTS.md` automatically when the project root is the working directory (CWD).
+
+**Important:** Hermes does NOT walk parent directories for AGENTS.md. It only looks in the current working directory. If you `cd` into a subdirectory, AGENTS.md will not be found. Use `hermes config set terminal.cwd '/path/to/project'` or start Hermes from the project root.
 
 ## Governance (always-on)
 
@@ -59,10 +61,12 @@ Safe default git operations:
 
 ## Agent and skill directories
 
-- Agents: `agents/` — role-specific agent contracts (SKILL.md files). Delegate with `delegate_task`.
-- Skills: `skills/` — guided workflows (bootstrap, orchestration, roadmap, docs).
+- Agents: `agents/` — role-specific agent contracts (SKILL.md files). Invoke with `delegate_task`.
+- Skills: `skills/` — guided workflows (bootstrap, orchestration, roadmap, docs). Invoke with `delegate_task`.
 - Docs: `docs/` — user-facing guidance and reference material.
-- Hooks: `hooks/` — Hermes-equivalent automation scripts and cron job patterns.
+- Hooks: `hooks/` — shell scripts for automation patterns (manual execution via `terminal()`, `cronjob()`).
+
+**Note:** Agent skills and workflow skills do NOT auto-trigger. They must be explicitly invoked via `delegate_task` calls. Only this AGENTS.md file activates automatically when Hermes loads from the project root.
 
 ## Testing-phase disclaimer
 

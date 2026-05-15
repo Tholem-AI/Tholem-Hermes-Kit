@@ -2,44 +2,26 @@
 
 Subagents let you delegate scoped work to role-focused agents while keeping the main thread concise and reviewable.
 
-## What Are Subagents?
+## What Are Subagents in This Kit?
 
-A subagent is an agent profile defined by a SKILL.md file with frontmatter. In this kit, those definitions live under `agents/` and are invoked via `delegate_task` in Hermes.
+In the Tholem Hermes Kit, "subagents" are SKILL.md files that define role contracts for specific tasks. They live under `agents/` and are invoked by the main agent via `delegate_task` calls.
 
-Each subagent should:
+**Key point:** Subagent skills do NOT auto-trigger. They must be explicitly invoked. The main agent decides when to delegate based on the task at hand, or you can request them directly in your prompts.
 
-- Own a clear responsibility boundary
-- Return evidence-backed output for the next phase
-- Avoid overlapping policy with AGENTS.md rules
+## Kit-Shipped Agent Skills
 
-## Kit-Shipped Subagents (Source of Truth)
+| Skill | Path | Role |
+|-------|------|------|
+| `research-agent` | `agents/research-agent/SKILL.md` | Read-only discovery and evidence capture |
+| `planner-agent` | `agents/planner-agent/SKILL.md` | Execution-ready plan with innovate checkpoint |
+| `executor-agent` | `agents/executor-agent/SKILL.md` | Implementation slices with validator-gated progression |
+| `reviewer-agent` | `agents/reviewer-agent/SKILL.md` | Final quality/risk/readiness review |
 
-The kit currently ships these agent files:
+## How Subagents Are Invoked
 
-- `research-agent` (`agents/research-agent/SKILL.md`)
-- `planner-agent` (`agents/planner-agent/SKILL.md`)
-- `executor-agent` (`agents/executor-agent/SKILL.md`)
-- `reviewer-agent` (`agents/reviewer-agent/SKILL.md`)
+### Method 1: Direct invocation by the main agent
 
-Role intent at a glance:
-
-- **Research**: read-only discovery and evidence capture
-- **Planner**: execution-ready plan plus innovate checkpoint for non-trivial work
-- **Executor**: implementation slices with validator-gated progression
-- **Reviewer**: final quality/risk/readiness review
-
-## Hermes Subagents vs Cursor Subagents
-
-Hermes uses `delegate_task` for subagent invocation instead of Cursor's file-based agent binding. The semantics are similar but the mechanism differs:
-
-- Cursor: agents defined as `.cursor/agents/*.md` files, invoked by name in chat
-- Hermes: agents defined as `agents/*/SKILL.md` files, invoked via `delegate_task` with explicit `goal`, `context`, and `toolsets`
-
-## Invoke Subagents in Hermes
-
-Skills are loaded from `~/.hermes/skills/` and from directories registered in `skills.external_dirs` (see INSTALL.md). Once indexed, they are available for delegation.
-
-### Single subagent
+When you describe a task, the main agent (guided by AGENTS.md governance) can decide to delegate to a subagent:
 
 ```
 delegate_task(
@@ -49,9 +31,45 @@ delegate_task(
 )
 ```
 
-The `goal` field references the skill by name. Hermes resolves the skill from the loaded index and injects its instructions.
+### Method 2: Explicit request in your prompt
 
-### Parallel subagents
+Tell the agent directly which subagent to use:
+
+```
+Use the research-agent to investigate the authentication flow in the src/auth/ directory.
+```
+
+### Method 3: Via orchestrator skills
+
+The `riper-orchestrator` skill manages the full RIPER lifecycle and invokes subagents at each phase automatically:
+
+```
+Use the riper-orchestrator skill to implement the notification system.
+```
+
+The orchestrator will call research-agent, planner-agent, executor-agent, and reviewer-agent in sequence.
+
+## Skill Loading Prerequisites
+
+Subagent SKILL.md files must be discoverable by Hermes. How they become discoverable depends on your installation model (see INSTALL.md):
+
+- **Model A (Per-Project):** Skills are not auto-indexed. You must reference their full path in prompts or delegate_task calls.
+- **Model B (Global):** Skills are registered in `skills.external_dirs` and auto-discovered.
+- **Model C (Profile):** Skills are registered in the profile's `skills.external_dirs`.
+
+For Models B and C, once registered, the agent can resolve skills by name in `delegate_task` calls. For Model A, include the skill content inline:
+
+```
+delegate_task(
+    goal="Follow these instructions:\n\n$(cat /path/to/project/agents/research-agent/SKILL.md)",
+    context="...",
+    toolsets=["terminal", "file", "search", "web"]
+)
+```
+
+## Parallel Subagents
+
+Hermes supports running up to 3 subagents in parallel (configurable via `delegation.max_concurrent_children`):
 
 ```
 delegate_task(
@@ -63,45 +81,41 @@ delegate_task(
 )
 ```
 
-Parallel tasks run in isolated contexts. Each subagent gets its own session with the referenced skill loaded.
+Parallel tasks run in isolated contexts. Each subagent gets its own session, terminal, and file cache.
 
-## Customize Subagents Safely
+## Custom Subagents
 
-Subagents are SKILL.md files with YAML frontmatter:
+Subagents are SKILL.md files with YAML frontmatter. To create a custom one:
 
 ```markdown
 ---
 name: security-auditor
 description: Use when reviewing code for security vulnerabilities before release.
 version: 1.0.0
-author: Your Name
-license: MIT
-metadata:
-  hermes:
-    tags: [security, review, audit]
-    related_skills: [reviewer-agent]
 ---
 
 Purpose: perform evidence-backed security review.
 ```
 
-Recommended workflow:
+Place it in `agents/<name>/SKILL.md` and follow the same invocation patterns.
 
-1. Copy the kit into your project.
-2. Duplicate an existing agent profile as your baseline.
-3. Keep role boundaries tight (research/planning/execution/review).
-4. Validate prompt behavior on a small scoped task before broad use.
-5. Roll back to kit baseline if behavior drifts.
+## Subagent Limitations
+
+- Subagents cannot use `delegate_task` (no recursive delegation)
+- Subagents cannot use `clarify`, `memory`, `send_message`, or `execute_code`
+- Subagents have no access to the parent conversation history
+- Subagents get a fresh session with only the goal, context, and skill instructions
 
 ## Best Practices
 
 1. Keep descriptions specific so routing remains predictable.
 2. Preserve evidence-first outputs for every handoff.
-3. Use read-only mode for pure research/audit roles when appropriate.
+3. Use read-only toolsets for pure research/audit roles.
 4. Pair subagents with RIPER checkpoints instead of ad-hoc delegation.
-5. Use automation hooks only when deterministic lifecycle control is required.
+5. Only parallelize truly independent workstreams.
 
 ## Related
 
 - [RIPER + Subagents Workflow](riper-with-subagents.md)
 - [Using Automation Effectively](using-hooks.md)
+- [Installation Guide](../INSTALL.md)

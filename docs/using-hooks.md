@@ -1,129 +1,135 @@
 # Using Automation Effectively
 
-This guide covers deterministic lifecycle controls and safe automation patterns for the Tholem Hermes Kit.
+This guide covers automation patterns for the Tholem Hermes Kit.
 
-## What Are Hooks in Cursor?
+## Hooks in This Kit
 
-In Cursor, hooks are external scripts defined in `.cursor/hooks.json`. They communicate with Cursor via JSON over stdin/stdout and provide deterministic lifecycle controls.
+The `hooks/` directory contains shell scripts that implement automation patterns. These scripts do NOT auto-trigger. They must be explicitly invoked by the agent via `terminal()`, `cronjob()`, or `execute_code()`.
 
-The kit ships an empty template by design — hook behavior is opt-in.
+**This is a fundamental difference from Cursor hooks**, which run automatically at lifecycle events (before file edit, after shell execution, etc.). Hermes has no equivalent automatic hook system.
 
-## Hermes Equivalents
+## What the Kit Ships
 
-Hermes does not use Cursor's hook system, but provides equivalent capabilities through:
+| Script | Purpose |
+|--------|---------|
+| `hooks/scripts/grind-tests.sh` | Run tests repeatedly until they pass |
+| `hooks/scripts/safety-check.sh` | Validate safety constraints before operations |
+| `hooks/scripts/auto-format.sh` | Format code files after changes |
+| `hooks/scripts/health-check.sh` | Recurring infrastructure health check |
 
-1. **Cron jobs** — `cronjob` tool for recurring or one-shot scheduled tasks
-2. **Background processes** — `terminal(background=True)` for long-running operations
-3. **AGENTS.md instructions** — Always-on behavioral rules (replacing Cursor's `alwaysApply` rules)
+## How to Invoke Hook Scripts
 
-## Common Cursor Hook Patterns and Hermes Equivalents
+### Immediate execution
+
+```
+terminal("bash hooks/scripts/grind-tests.sh")
+```
+
+### Background execution with notification
+
+```
+terminal("bash hooks/scripts/auto-format.sh", background=True, notify_on_complete=True)
+```
+
+### Scheduled execution (cron job)
+
+```
+cronjob(
+    action='create',
+    script='hooks/scripts/health-check.sh',
+    schedule='5m',
+    name='health-check',
+    no_agent=True
+)
+```
+
+### Inline automation (no script needed)
+
+Many automation patterns can be implemented directly without scripts:
+
+```python
+# Test loop
+from hermes_tools import terminal
+for i in range(10):
+    result = terminal("npm test", timeout=120)
+    if result["exit_code"] == 0:
+        print("Tests passing!")
+        break
+    print(f"Attempt {i+1} failed, fixing...")
+```
+
+## Cursor Hook Patterns and Hermes Equivalents
 
 ### "Grind until green" (test loop)
 
-Cursor hook:
+Cursor hook: `stop` hook that re-runs tests until they pass.
 
-```json
-{
-  "stop": [{"command": ".cursor/hooks/grind.sh"}]
-}
-```
-
-```bash
-#!/bin/bash
-if npm test; then
-  echo '{"action": "stop"}'
-else
-  echo '{"followup_message": "Tests are still failing. Keep fixing."}'
-fi
-```
-
-Hermes equivalent:
-
-```python
-# In a delegate_task or direct execution:
-while True:
-    result = terminal("npm test", timeout=120)
-    if result["exit_code"] == 0:
-        break
-    # Agent continues fixing and re-running
-```
-
-Or use a cron job for recurring checks:
+Hermes equivalent: Use `execute_code` with a loop, `terminal()` in a loop, or the `hooks/scripts/grind-tests.sh` script:
 
 ```
-cronjob(action='create', script='npm test && echo "Tests passing" || echo "Tests failing"',
-        schedule='5m', model={'model': 'small-model'})
+terminal("bash hooks/scripts/grind-tests.sh")
 ```
 
 ### Safety gates (block dangerous commands)
 
-Cursor hook:
+Cursor hook: `beforeShellExecution` hook that blocks dangerous commands.
 
-```bash
-#!/bin/bash
-if echo "$command" | grep -qE 'rm -rf /|sudo rm'; then
-  echo '{"action": "block"}'
-else
-  echo '{"action": "allow"}'
-fi
-```
-
-Hermes equivalent:
-
-Already enforced in `AGENTS.md` safety constraints:
-
-> Do not perform destructive or history-rewriting git operations unless explicitly requested by the user.
-
-These are always-on system instructions, not optional hooks.
+Hermes equivalent: Already enforced in `AGENTS.md` safety constraints. These are always-on system instructions — no script needed.
 
 ### Auto-format after edit
 
-Cursor hook:
+Cursor hook: `afterFileEdit` hook that runs prettier.
 
-```bash
-#!/bin/bash
-file=$(echo "$input" | jq -r '.file // empty')
-if [[ "$file" == *.ts || "$file" == *.tsx ]]; then
-  npx prettier --write "$file"
-fi
+Hermes equivalent: Include in executor-agent workflow or run manually:
+
 ```
-
-Hermes equivalent:
-
-Include formatting as part of the executor-agent workflow:
-
-> After writing code files, run `npx prettier --write <file>` on TypeScript files.
-
-Or use a background process:
-
-```python
 terminal("npx prettier --write src/**/*.ts", background=True, notify_on_complete=True)
 ```
 
-## Creating Custom Automation
+### Scheduled monitoring
 
-For custom automation patterns, use the `hooks/` directory in this kit:
+Cursor equivalent: Not directly available; requires external cron.
 
-- `hooks/README.md` — Documents your project-specific automation
-- `hooks/scripts/` — Shell scripts for recurring tasks
-- `hooks/cron/` — Cron job configurations as reference
+Hermes equivalent: Use `cronjob`:
+
+```
+cronjob(
+    action='create',
+    script='hooks/scripts/health-check.sh',
+    schedule='5m',
+    name='health-check',
+    no_agent=True
+)
+```
+
+## Creating Custom Scripts
+
+Place custom shell scripts in `hooks/scripts/`. They can be invoked by:
+
+- `terminal()` for immediate execution
+- `cronjob(action='create', script='hooks/scripts/myscript.sh')` for scheduled runs
+- `execute_code()` for Python-based automation
 
 ## Best Practices
 
-1. **Keep automation fast** — Long-running hooks can slow down the agent. Prefer targeted checks.
-2. **Prefer fail-closed behavior for safety** — Better to block than silently allow.
-3. **Test automation in isolation** — Run scripts manually with sample inputs before relying on them.
-4. **Document ownership** — Note which team owns each automation and its rollback path.
-5. **Keep scope narrow** — Avoid one script handling unrelated responsibilities.
+1. Keep scripts fast — long-running hooks slow down the agent.
+2. Always handle errors — scripts should exit cleanly with informative output.
+3. Use `notify_on_complete` for background processes.
+4. Document ownership — note which team owns each script and its rollback path.
+5. Keep scope narrow — avoid one script handling unrelated responsibilities.
 
-## Common Patterns
+## Common Automation Patterns
 
-- **Test loops** — Keep running tests/linting until everything passes
-- **Safety gates** — Block dangerous commands or file operations
-- **Auto-documentation** — Update docs after significant changes
-- **Scheduled monitoring** — Recurring health checks on infrastructure
+| Pattern | Implementation |
+|---------|---------------|
+| Test loops | `execute_code` loop or `grind-tests.sh` |
+| Safety gates | AGENTS.md always-on rules (no script needed) |
+| Auto-format | `terminal("npx prettier --write ...")` |
+| Auto-documentation | `documentation-maintainer` skill |
+| Scheduled monitoring | `cronjob` with hook scripts |
 
 ## Related
 
 - [Using Subagents](using-subagents.md)
 - [RIPER + Subagents Workflow](riper-with-subagents.md)
+- [Installation Guide](../INSTALL.md)

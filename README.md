@@ -1,42 +1,55 @@
 # Tholem Hermes Kit
 
-Tholem Hermes Kit is a safety-first runtime framework for Hermes-based project execution. Ported from the [Tholem Cursor Kit](https://github.com/Tholem-AI/Tholem-Cursor-Kit) with full feature parity adapted for the Hermes agent harness.
+A safety-first runtime framework for Hermes-based project execution. Ported from the [Tholem Cursor Kit](https://github.com/Tholem-AI/Tholem-Cursor-Kit) with full feature parity adapted for the Hermes agent harness.
 
 ## What This Provides
 
-The kit includes:
+| Component | Files | Purpose |
+|-----------|-------|---------|
+| Governance | `AGENTS.md` | Always-on rules for safety, quality, execution lifecycle |
+| Agents | `agents/` | 4 role-specific SKILL.md files (research, plan, execute, review) |
+| Skills | `skills/` | 4 workflow SKILL.md files (bootstrap, RIPER orchestration, roadmap, docs) |
+| Hooks | `hooks/scripts/` | Shell scripts for automation patterns |
+| Docs | `docs/` | User-facing guides and reference |
 
-- `AGENTS.md` — always-on governance, execution lifecycle, safety, quality, and constraint policy
-- `agents/` — role-specific agent contracts (SKILL.md files for research, planning, execution, review)
-- `skills/` — guided workflows (bootstrap, orchestration, roadmap, documentation)
-- `hooks/` — Hermes-equivalent automation patterns and examples
-- `docs/` — user-facing documentation and guides
+## How It Works
 
-## Core Philosophy
+The kit has three layers of operation:
 
-- **Safety first**: changes should be review-gated and evidence-backed
-- **Low-friction adoption**: copy kit surfaces and start immediately
-- **Operational clarity**: role boundaries and artifacts stay explicit
-- **Documentation continuity**: behavior changes should stay aligned with docs
+1. **AGENTS.md** — Governance rules that Hermes loads automatically from the project root (CWD). These are always-on behavioral constraints covering safety, quality gates, and execution lifecycle policy.
+
+2. **Agent Skills** — SKILL.md files in `agents/` that define role contracts (research, planning, execution, review). These do NOT auto-trigger. They are invoked via `delegate_task` calls by the main agent or orchestrator skills.
+
+3. **Workflow Skills** — SKILL.md files in `skills/` that implement guided workflows (bootstrap, RIPER orchestration, roadmap updates, documentation maintenance). These do NOT auto-trigger. They are invoked by user prompts or by agent skills.
+
+4. **Hook Scripts** — Shell scripts in `hooks/scripts/` for automation patterns (test loops, safety checks, formatting, health monitoring). These do NOT auto-trigger. They are manually invoked via `terminal()`, `cronjob()`, or `execute_code()`.
+
+**Nothing triggers automatically except AGENTS.md.** Agent skills, workflow skills, and hook scripts must all be explicitly invoked.
 
 ## Quickstart
 
-1. Follow [INSTALL.md](INSTALL.md) to install the kit. Three models are available:
+1. Install the kit — see [INSTALL.md](INSTALL.md) for three installation models:
    - **Model A (Per-Project):** Copy kit into project root, reference skills by path
    - **Model B (Global):** Register skills in `~/.hermes/config.yaml` (affects all sessions)
    - **Model C (Profile):** Use Hermes profiles for isolated environments
-2. Optionally run bootstrap for requirements-driven initialization.
-3. Use role-focused subagents and RIPER checkpoints for non-trivial work.
 
-## Documentation Map
+2. Ensure Hermes runs with the project root as CWD (required for AGENTS.md to load):
+   ```bash
+   hermes config set terminal.cwd '/path/to/your/project'
+   ```
 
-- [Installation Guide](INSTALL.md)
-- [Contributing](CONTRIBUTING.md)
-- [Docs Index](docs/README.md)
-- [Using Subagents](docs/using-subagents.md)
-- [Using Automation Effectively](docs/using-hooks.md)
-- [RIPER + Subagents Workflow](docs/riper-with-subagents.md)
-- [Bootstrap Flow Deep Dive](docs/bootstrap-flow.md)
+3. Optionally run bootstrap for requirements-driven initialization.
+
+4. Use agent skills via `delegate_task` for role-focused work.
+
+## Documentation
+
+- [Installation Guide](INSTALL.md) — Setup, scoping, and how Hermes loads files
+- [Using Subagents](docs/using-subagents.md) — How agent SKILL.md files work
+- [Using Automation](docs/using-hooks.md) — Hook scripts and Hermes equivalents
+- [RIPER Workflow](docs/riper-with-subagents.md) — Phase-driven orchestration
+- [Bootstrap Flow](docs/bootstrap-flow.md) — Requirements-driven setup
+- [Contributing](CONTRIBUTING.md) — Maintainer expectations
 
 ## Original Cursor Kit
 
@@ -45,7 +58,7 @@ The upstream Cursor-native version is at [Tholem-AI/Tholem-Cursor-Kit](https://g
 - Cursor `.cursor/rules/*.mdc` -> `AGENTS.md` (system instructions)
 - Cursor `.cursor/agents/*.md` -> `agents/*/SKILL.md` (Hermes skills)
 - Cursor `.cursor/skills/*/SKILL.md` -> `skills/*/SKILL.md` (Hermes skills)
-- Cursor hooks.json shell scripts -> `hooks/` with Hermes cron/background equivalents
+- Cursor `hooks.json` shell scripts -> `hooks/scripts/` with Hermes `cronjob`/`terminal()` equivalents
 
 ## Testing-Phase Disclaimer
 

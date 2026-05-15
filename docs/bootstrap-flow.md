@@ -1,6 +1,6 @@
 # Bootstrap Flow Deep Dive
 
-The `bootstrap-project` skill is the most powerful feature in the Tholem Hermes Kit. It turns a blank or partially documented project into a fully initialized workspace with minimal effort.
+The `bootstrap-project` skill turns a blank or partially documented project into a fully initialized workspace with minimal effort.
 
 ## When to Use Bootstrap
 
@@ -9,6 +9,20 @@ Use bootstrap when you have:
 - A new project with design documents, PRDs, ADRs, or requirements
 - An existing project that needs better structure and documentation
 - A project where you want the agent to infer tech stack, quality commands, and initial task list from context
+
+## How to Invoke Bootstrap
+
+The bootstrap-project skill is a SKILL.md file. It does NOT auto-trigger. Invoke it explicitly:
+
+**If registered (Models B/C in INSTALL.md):**
+```
+Use the bootstrap-project skill to bootstrap this project.
+```
+
+**If using Model A (per-project, no registration):**
+```
+Follow the instructions in $(cat /path/to/project/skills/bootstrap-project/SKILL.md) to bootstrap this project.
+```
 
 ## The Canonical Bootstrap Prompt
 
@@ -47,10 +61,10 @@ This preserves the safety-first philosophy of the kit.
 
 ## Tips for Best Results
 
-1. **Provide rich context** — The more design documents you give it, the better the output.
-2. **Use planning first** — For complex projects, start by reviewing the high-level plan before execution.
-3. **Iterate** — If the first bootstrap misses something, just run it again with additional context.
-4. **Don't fight it** — If bootstrap makes a wrong assumption, correct it in the review step rather than trying to prevent it.
+1. Provide rich context — the more design documents you give it, the better the output.
+2. Use planning first — for complex projects, start by reviewing the high-level plan before execution.
+3. Iterate — if the first bootstrap misses something, just run it again with additional context.
+4. Don't fight it — if bootstrap makes a wrong assumption, correct it in the review step rather than trying to prevent it.
 
 ## After Bootstrap
 
@@ -64,5 +78,4 @@ Once bootstrap completes successfully, you should:
 
 - [Installation Guide](../INSTALL.md)
 - [Using Subagents](using-subagents.md)
-- [Using Automation Effectively](using-hooks.md)
 - [RIPER + Subagents Workflow](riper-with-subagents.md)
