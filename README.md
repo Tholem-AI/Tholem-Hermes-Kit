@@ -21,7 +21,10 @@ The kit includes:
 
 ## Quickstart
 
-1. Follow [INSTALL.md](INSTALL.md) to copy kit surfaces into your project and register skills with Hermes.
+1. Follow [INSTALL.md](INSTALL.md) to install the kit. Three models are available:
+   - **Model A (Per-Project):** Copy kit into project root, reference skills by path
+   - **Model B (Global):** Register skills in `~/.hermes/config.yaml` (affects all sessions)
+   - **Model C (Profile):** Use Hermes profiles for isolated environments
 2. Optionally run bootstrap for requirements-driven initialization.
 3. Use role-focused subagents and RIPER checkpoints for non-trivial work.
 

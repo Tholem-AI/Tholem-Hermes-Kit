@@ -17,21 +17,64 @@ This is the canonical setup and quickstart guide for the Tholem Hermes Kit.
 3. Restart your Hermes session. Hermes loads `AGENTS.md` from the project root automatically; skills are indexed at session start.
 4. Optionally run bootstrap for requirements-driven setup.
 
-## Tier A: Default Install (Low Friction)
+## Installation Models
 
-1. Copy the kit into your project root:
-   ```bash
-   cp -r Tholem-Hermes-Kit/* /path/to/your/project/
-   ```
-2. Register the kit skills with Hermes so they are discoverable:
-   ```bash
-   cd /path/to/your/project
-   hermes config set skills.external_dirs '["$(pwd)/agents", "$(pwd)/skills"]'
-   ```
-3. Restart your Hermes session. Hermes loads `AGENTS.md` from the project root automatically; skills from `external_dirs` are indexed at session start.
-4. Start using the kit immediately.
+The kit supports two installation models. Choose based on your needs:
 
-Tier A is the default path and does not require bootstrap.
+### Model A: Per-Project (Recommended for most users)
+
+Copy the kit into your project root. `AGENTS.md` is loaded automatically from CWD. Skills must be referenced by full path in `delegate_task` calls.
+
+```bash
+cp -r Tholem-Hermes-Kit/* /path/to/your/project/
+```
+
+Skills are not auto-indexed. Invoke them explicitly:
+
+```python
+delegate_task(
+    goal="Use the research-agent skill. Full skill instructions:\n\n$(cat /path/to/your/project/agents/research-agent/SKILL.md)",
+    context="...",
+    toolsets=["terminal", "file", "search", "web"]
+)
+```
+
+Or use the `riper-orchestrator` skill to manage phase delegation.
+
+**Pros:** Scoped to one project, no global config changes.
+**Cons:** Skills not in Hermes index; must reference by path or copy instructions into prompts.
+
+### Model B: Global Registration (Recommended for multi-project use)
+
+Register the kit skills with Hermes so they are discoverable in all sessions.
+
+```bash
+cp -r Tholem-Hermes-Kit/* /path/to/your/project/
+cd /path/to/your/project
+hermes config set skills.external_dirs '["$(pwd)/agents", "$(pwd)/skills"]'
+```
+
+Restart your Hermes session. Hermes loads `AGENTS.md` from the project root automatically; skills from `external_dirs` are indexed at session start.
+
+**Important:** `skills.external_dirs` is set in `~/.hermes/config.yaml`, which is global. The kit skills will be available in every Hermes session on this machine, not just this project. If you have multiple projects, consider using Hermes profiles to isolate them.
+
+**Pros:** Skills appear in `hermes skills list`, auto-discovered by the agent, full RIPER workflow support.
+**Cons:** Global scope — affects all Hermes sessions on the machine.
+
+### Model C: Profile-Scoped (Recommended for isolated environments)
+
+Use Hermes profiles for per-environment isolation:
+
+```bash
+hermes profile create tholem --clone
+hermes profile use tholem
+hermes config set skills.external_dirs '["/path/to/your/project/agents", "/path/to/your/project/skills"]'
+```
+
+The profile isolates config, skills, and state. Switch back to default with `hermes profile use default`.
+
+**Pros:** Fully isolated — kit skills only active in the profile.
+**Cons:** Requires profile management.
 
 ## Tier B: Optional Bootstrap (Requirements-Driven)
 
