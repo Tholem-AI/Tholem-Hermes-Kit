@@ -87,17 +87,20 @@ cp -r Tholem-Hermes-Kit/* /path/to/your/project/
 Copy the kit into your project root AND register skills in your global Hermes config.
 
 ```bash
+# Run these from your shell (not inside a Hermes session)
 cp -r Tholem-Hermes-Kit/* /path/to/your/project/
 cd /path/to/your/project
 hermes config set skills.external_dirs '["$(pwd)/agents", "$(pwd)/skills"]'
 ```
 
-Restart your Hermes session. Skills are indexed at session start and appear in `hermes skills list`.
+Skills are picked up automatically on the next agent turn — no session restart needed (skills are cached on config.yaml mtime and re-scanned each turn).
+
+**Note:** `hermes config set` is a shell command, not a Hermes in-session command. Run it from your terminal before or between Hermes sessions.
 
 **Important:** `skills.external_dirs` is set in `~/.hermes/config.yaml`, which is global. The kit skills will be available in every Hermes session on this machine, not just this project. If you have multiple projects with different kit versions, use Hermes profiles (Model C) instead.
 
 **What happens:**
-- AGENTS.md loads automatically from CWD (must still be project root)
+- AGENTS.md loads automatically from CWD (must still be project root — global skill registration does NOT change this)
 - Skills are auto-discovered by Hermes
 - `delegate_task` can reference skills by name: `goal="Use the research-agent skill..."`
 - The agent's built-in skill matching can route to skills based on task description
@@ -110,12 +113,15 @@ Restart your Hermes session. Skills are indexed at session start and appear in `
 Use Hermes profiles to isolate config, skills, and state per project.
 
 ```bash
+# Run these from your shell (not inside a Hermes session)
 hermes profile create tholem --clone
 hermes profile use tholem
 hermes config set skills.external_dirs '["/path/to/your/project/agents", "/path/to/your/project/skills"]'
 ```
 
 The profile isolates config, skills, and state. Switch back to default with `hermes profile use default`.
+
+**Note:** `hermes config set` is a shell command, not a Hermes in-session command.
 
 **Pros:** Fully isolated — kit skills only active in the profile.
 **Cons:** Requires profile management.
@@ -140,6 +146,17 @@ cd /path/to/your/project && hermes
 ```bash
 hermes -w /path/to/your/project
 ```
+
+## Session Lifecycle (What Requires a Restart?)
+
+| Action | When | Restart needed? |
+|--------|------|-----------------|
+| Set `terminal.cwd` | Before starting session | Yes — AGENTS.md is loaded once per session |
+| Change `skills.external_dirs` | Anytime | No — skills are re-scanned each turn, cached on config.yaml mtime |
+| Add/remove skills from external dirs | Anytime | No — picked up on next agent turn |
+| Modify AGENTS.md | Anytime | Yes — AGENTS.md is loaded once at session start |
+| Add `.hermes.md` to project root | Anytime | Yes — context files are loaded once at session start |
+| Start a new chat (`/new`) | During session | Yes — a fresh session reloads all context files |
 
 ---
 
