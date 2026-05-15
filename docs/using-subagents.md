@@ -37,6 +37,8 @@ Hermes uses `delegate_task` for subagent invocation instead of Cursor's file-bas
 
 ## Invoke Subagents in Hermes
 
+Skills are loaded from `~/.hermes/skills/` and from directories registered in `skills.external_dirs` (see INSTALL.md). Once indexed, they are available for delegation.
+
 ### Single subagent
 
 ```
@@ -46,6 +48,8 @@ delegate_task(
     toolsets=["terminal", "file", "search", "web"]
 )
 ```
+
+The `goal` field references the skill by name. Hermes resolves the skill from the loaded index and injects its instructions.
 
 ### Parallel subagents
 
@@ -58,6 +62,8 @@ delegate_task(
     ]
 )
 ```
+
+Parallel tasks run in isolated contexts. Each subagent gets its own session with the referenced skill loaded.
 
 ## Customize Subagents Safely
 

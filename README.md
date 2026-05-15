@@ -21,7 +21,7 @@ The kit includes:
 
 ## Quickstart
 
-1. Follow [INSTALL.md](INSTALL.md) to copy kit surfaces into your project.
+1. Follow [INSTALL.md](INSTALL.md) to copy kit surfaces into your project and register skills with Hermes.
 2. Optionally run bootstrap for requirements-driven initialization.
 3. Use role-focused subagents and RIPER checkpoints for non-trivial work.
 

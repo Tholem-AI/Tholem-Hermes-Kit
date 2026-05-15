@@ -10,20 +10,26 @@ This is the canonical setup and quickstart guide for the Tholem Hermes Kit.
    - `skills/`
    - `hooks/`
    - `docs/`
-2. Start using the kit immediately. Hermes loads `AGENTS.md` automatically.
-3. Optionally run bootstrap if you want requirements-driven setup.
+2. Register skills for discovery:
+   ```bash
+   hermes config set skills.external_dirs '["$(pwd)/agents", "$(pwd)/skills"]'
+   ```
+3. Restart your Hermes session. Hermes loads `AGENTS.md` from the project root automatically; skills are indexed at session start.
+4. Optionally run bootstrap for requirements-driven setup.
 
 ## Tier A: Default Install (Low Friction)
 
-1. Copy the kit directory into your project root or symlink it:
+1. Copy the kit into your project root:
    ```bash
    cp -r Tholem-Hermes-Kit/* /path/to/your/project/
-   # or
-   ln -s /path/to/Tholem-Hermes-Kit/AGENTS.md /path/to/your/project/AGENTS.md
-   ln -s /path/to/Tholem-Hermes-Kit/agents /path/to/your/project/agents
-   ln -s /path/to/Tholem-Hermes-Kit/skills /path/to/your/project/skills
    ```
-2. Start using the kit immediately.
+2. Register the kit skills with Hermes so they are discoverable:
+   ```bash
+   cd /path/to/your/project
+   hermes config set skills.external_dirs '["$(pwd)/agents", "$(pwd)/skills"]'
+   ```
+3. Restart your Hermes session. Hermes loads `AGENTS.md` from the project root automatically; skills from `external_dirs` are indexed at session start.
+4. Start using the kit immediately.
 
 Tier A is the default path and does not require bootstrap.
 
