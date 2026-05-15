@@ -41,13 +41,11 @@ Use the research-agent to investigate the authentication flow in the src/auth/ d
 
 ### Method 3: Via orchestrator skills
 
-The `riper-orchestrator` skill manages the full RIPER lifecycle and invokes subagents at each phase automatically:
+The `riper-orchestrator` skill manages the full RIPER lifecycle. The parent agent invokes it and follows its phase-by-phase instructions, calling research-agent, planner-agent, executor-agent, and reviewer-agent at each step via `delegate_task`:
 
 ```
 Use the riper-orchestrator skill to implement the notification system.
 ```
-
-The orchestrator will call research-agent, planner-agent, executor-agent, and reviewer-agent in sequence.
 
 ## Skill Loading Prerequisites
 

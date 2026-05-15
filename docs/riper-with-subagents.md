@@ -38,7 +38,7 @@ If the `riper-orchestrator` skill is registered (Models B/C in INSTALL.md), invo
 Use the riper-orchestrator skill to implement [feature].
 ```
 
-The orchestrator skill will guide the agent through all RIPER phases, invoking the appropriate subagents at each step.
+The orchestrator provides phase-by-phase instructions. The parent agent then invokes research-agent, planner-agent, executor-agent, and reviewer-agent at each step via `delegate_task`.
 
 ### Option 2: Manual phase-by-phase execution
 

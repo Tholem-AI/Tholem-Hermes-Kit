@@ -16,6 +16,8 @@ metadata:
 
 Coordinate RIPER phase execution using role-specific agents and evidence-first handoffs. This skill guides the parent agent through structured delegation to research, planning, execution, and review phases.
 
+**Important:** The orchestrator is a leaf skill — it cannot call `delegate_task` itself. It provides phase-by-phase instructions that guide the parent agent to invoke the correct subagent at each step.
+
 ## When to Use
 
 - Use for non-trivial work that benefits from explicit phase handoffs and checkpoints.
@@ -42,6 +44,15 @@ Coordinate RIPER phase execution using role-specific agents and evidence-first h
 
 ## Delegation with Hermes
 
+### Prerequisites
+
+Skills must be discoverable by Hermes for name-based resolution. See INSTALL.md for installation models.
+
+- **Model B/C (registered skills):** Use skill names directly in `delegate_task` goals (e.g., `"Use the research-agent skill..."`).
+- **Model A (per-project, no registration):** Include skill content inline or reference by path.
+
+### Registered skills (Model B/C)
+
 Use `delegate_task` to invoke agent skills. Each agent skill is loaded via the `goal` field with explicit context:
 
 ```
@@ -61,6 +72,18 @@ delegate_task(
         {"goal": "Execute slice A...", "context": "...", "toolsets": [...]},
         {"goal": "Execute slice B...", "context": "...", "toolsets": [...]}
     ]
+)
+```
+
+### Per-project skills (Model A — no registration)
+
+When skills are not registered in `skills.external_dirs`, provide instructions inline:
+
+```
+delegate_task(
+    goal="Follow the research-agent instructions: $(cat /path/to/project/agents/research-agent/SKILL.md) and investigate [scoped question]",
+    context="[file paths, error messages, project structure]",
+    toolsets=["terminal", "file", "search", "web"]
 )
 ```
 

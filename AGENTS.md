@@ -19,12 +19,13 @@ Copy this file to your project root. Hermes loads `AGENTS.md` automatically when
 1. Follow RIPER sequencing for non-trivial work: Research -> Plan (with innovate checkpoint as needed) -> Execute -> Review.
 2. Treat innovate as a planning checkpoint, not a standalone mandatory phase.
 3. Use `ROADMAP.md` as the canonical active lifecycle surface.
-4. Agents may move work to `Ready for Review` but must not mark final completion unless both conditions are met:
+4. Use the `riper-orchestrator` skill (in `skills/`) to coordinate full RIPER phase handoffs. Invoke it via `delegate_task` when skills are registered, or reference its SKILL.md path for per-project setups.
+5. Agents may move work to `Ready for Review` but must not mark final completion unless both conditions are met:
    - explicit user confirmation, and
    - validation evidence required by the quality policy below.
-5. Significant phase transitions require concise handoff summaries with: what changed, why, impact on next actions, and responsible owner.
-6. Task and handoff updates must include concise evidence tied to actual repo changes.
-7. When execution changes project structure materially, keep `docs/File-Structure-Reference.md` aligned.
+6. Significant phase transitions require concise handoff summaries with: what changed, why, impact on next actions, and responsible owner.
+7. Task and handoff updates must include concise evidence tied to actual repo changes.
+8. When execution changes project structure materially, keep `docs/File-Structure-Reference.md` aligned.
 
 ## Safety constraints
 
