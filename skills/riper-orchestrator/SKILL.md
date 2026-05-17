@@ -22,7 +22,28 @@ Coordinate RIPER phase execution using role-specific agents and evidence-first h
 
 - Use for non-trivial work that benefits from explicit phase handoffs and checkpoints.
 - Use when you need to delegate scoped tasks to subagents with clear role boundaries.
+- **Always trigger for multi-file edits, physics/gameplay changes, or anything that touches shared state.**
 - Don't use for simple tasks (< 20 lines, single file) — just execute directly.
+
+## Trigger phrases (MANDATORY — these are non-negotiable)
+
+When the user says any of the following, you MUST follow the complete RIPER flow with all four agents:
+
+- "full riper" or "riper orchestration"
+- "use riper" or "follow riper"
+- "use agents" or "use subagents" or "delegate"
+- "use the associated skills" or "use all the skills"
+
+These phrases mean the user explicitly wants the full phase flow. Skipping any phase when these are present is a process violation.
+
+## Mandatory close process
+
+After review phase completes and before declaring work done, you MUST:
+
+1. **Load `documentation-maintainer`** — Update ROADMAP.md, docs/File-Structure-Reference.md, docs/Project-Constraints.md, README.md to reflect implementation changes. These are always-on per AGENTS.md governance rules 4, 5, 7.
+2. **Load `roadmap-updater`** — Reconcile ROADMAP.md checkpoints with completed work. Add new checkpoints, update status progression, preserve decision context.
+
+This is NOT optional. AGENTS.md governance rule 4 states "Keep `ROADMAP.md` and relevant docs aligned with actual implementation state" and rule 5 states "Keep `docs/File-Structure-Reference.md` aligned." These are always-on governance rules, not conditional tasks.
 
 ## Required behavior
 
@@ -119,11 +140,18 @@ Execute approved slices in parallel using executor-agent only for independent mo
 ## Common Pitfalls
 
 1. **Skipping research for non-trivial work** — If the change affects multiple modules or has unknown coupling, research first.
-2. **Parallelizing coupled slices** — Shared state, schema coupling, and migrations must remain sequential.
-3. **Missing handoff schemas** — Every phase boundary must produce a complete handoff. Missing evidence blocks closure.
-4. **Not running innovate checkpoint** — Non-trivial changes require at least 2 alternatives considered. Document the skip if truly trivial.
+2. **Skipping RIPER when explicitly asked** — If user says "full riper" or "use agents," every phase must run. Self-executing without delegation is a process violation.
+3. **Skipping documentation close** — `documentation-maintainer` and `roadmap-updater` are ALWAYS invoked after review completes. AGENTS.md governance rules 4, 5, 7 make this mandatory. Failing to update ROADMAP.md, File-Structure-Reference.md, or Project-Constraints.md after significant changes leaves the project in a drifted state.
+4. **Skipping agent delegation** — Using research-agent but not planner-agent, executor-agent, or reviewer-agent is incomplete RIPER. All four agents are required unless the user explicitly says to skip a phase.
+5. **Parallelizing coupled slices** — Shared state, schema coupling, and migrations must remain sequential.
+6. **Missing handoff schemas** — Every phase boundary must produce a complete handoff. Missing evidence blocks closure.
+7. **Not running innovate checkpoint** — Non-trivial changes require at least 2 alternatives considered. Document the skip if truly trivial.
+8. **Executor-agent timeout** — The executor-agent has a 600s timeout (config: `delegation.child_timeout_seconds`) and will stall on tasks that output >500 lines (e.g., full-file reorganizations of large files). PREVENTION: (a) if a single task rewrites a file >500 lines, self-execute it as the orchestrator instead of delegating — you already have context loaded and avoid subagent overhead, (b) split execution into parallel subagents for independent tasks (dead code removal, docs, reports) and keep the large file reorganization as orchestrator work, (c) use `patch()` for structural reorganizations instead of `write_file()` — smaller atomic patches are faster and safer. RECOVERY if it times out: (a) check what code changes were already applied, (b) verify changes directly, (c) continue remaining work manually. Do not re-delegate to executor; the partial work may be sufficient.
 
-## Verification Checklist
+## Session Reference
+
+- `references/browser-physics-verification.md` — frame-by-frame physics testing in browser console when visual/JDOM tests unavailable
+- `references/browser-post-refactor-verification.md` — verify single-file game structural integrity after refactoring (function counts, game state, JS syntax)
 
 - [ ] Research phase completed with evidence-backed findings
 - [ ] Innovate checkpoint run (or skip declared with justification)
