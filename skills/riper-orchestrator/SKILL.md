@@ -146,12 +146,13 @@ Execute approved slices in parallel using executor-agent only for independent mo
 5. **Parallelizing coupled slices** — Shared state, schema coupling, and migrations must remain sequential.
 6. **Missing handoff schemas** — Every phase boundary must produce a complete handoff. Missing evidence blocks closure.
 7. **Not running innovate checkpoint** — Non-trivial changes require at least 2 alternatives considered. Document the skip if truly trivial.
-8. **Executor-agent timeout** — The executor-agent has a 600s timeout (config: `delegation.child_timeout_seconds`) and will stall on tasks that output >500 lines (e.g., full-file reorganizations of large files). PREVENTION: (a) if a single task rewrites a file >500 lines, self-execute it as the orchestrator instead of delegating — you already have context loaded and avoid subagent overhead, (b) split execution into parallel subagents for independent tasks (dead code removal, docs, reports) and keep the large file reorganization as orchestrator work, (c) use `patch()` for structural reorganizations instead of `write_file()` — smaller atomic patches are faster and safer. RECOVERY if it times out: (a) check what code changes were already applied, (b) verify changes directly, (c) continue remaining work manually. Do not re-delegate to executor; the partial work may be sufficient.
+8. **Executor-agent timeout** — The executor-agent has a configurable timeout (default 1200s, config: `delegation.child_timeout_seconds`) and will stall on tasks that output >500 lines (e.g., full-file reorganizations of large files). PREVENTION: (a) split complex execution into multiple sequential delegate_task calls — each handling a focused slice (dead code removal, structural reorg, redundancy fixes, docs) rather than one monolithic executor, (b) split independent tasks (docs, templates, reports) into parallel subagents while keeping sequential tasks chained, (c) use `patch()` for structural reorganizations instead of `write_file()` — smaller atomic patches are faster and safer. RECOVERY if it times out: (a) check what code changes were already applied, (b) verify changes directly, (c) as LAST RESORT self-execute remaining work — prefer re-delegating a smaller focused slice over orchestrator self-execution.
 
 ## Session Reference
 
 - `references/browser-physics-verification.md` — frame-by-frame physics testing in browser console when visual/JDOM tests unavailable
 - `references/browser-post-refactor-verification.md` — verify single-file game structural integrity after refactoring (function counts, game state, JS syntax)
+- `references/executor-timeout-prevention.md` — prevent and recover from executor-agent 600s timeouts on large file rewrites
 
 - [ ] Research phase completed with evidence-backed findings
 - [ ] Innovate checkpoint run (or skip declared with justification)
