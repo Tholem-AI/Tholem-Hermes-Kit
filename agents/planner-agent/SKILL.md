@@ -90,6 +90,10 @@ open_risks:
 2. **Vague task definitions** — Tasks must reference exact file paths and expected outcomes. "Update auth module" is insufficient; "Update auth/middleware.py to add rate limiting" is correct.
 3. **Ignoring dependency ordering** — If task B depends on task A, state it explicitly. Parallel execution should only be suggested for independent slices.
 4. **Missing validation gates** — Every milestone needs a testable condition for progression.
+5. **Executive summary counts not matching detailed sections** — When producing reports with summary tables and categorized sections, verify that priority counts, total proposal counts, and category tallies match between the executive summary and the detailed summary table. Count each section's entries before writing the summary.
+6. **Misleading problem descriptions** — Issue descriptions must accurately characterize the current state. Saying "two identical calls" when the values differ is a quality defect. Verify each description against the actual source before writing.
+7. **Observation-only entries inflated as proposals** — Not every finding warrants a standalone proposal. Observations with no proposed fix (e.g., "Math.sin count is high" when the fix is already covered by a parent proposal) should be merged into the parent proposal or downgraded to a note, not counted as independent items.
+8. **Redundant proposals** — If a proposal is purely a combination of two existing proposals (e.g., "combined X/Y collision" = A + B), note the dependency rather than creating a duplicate entry that inflates the count.
 
 ## Verification Checklist
 

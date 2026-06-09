@@ -28,6 +28,8 @@ Maintain `ROADMAP.md` as the canonical deterministic task lifecycle artifact. Th
 2. Update status progression without losing prior decision context.
 3. Keep entries concise, actionable, and traceable to implementation evidence.
 4. Flag contradictions between roadmap state and manifest/runtime state.
+5. **Staging gate:** When doc audits or cleanup surface candidate items NOT explicitly requested by the user, stage them in a document (e.g., `docs/potential-roadmap-items.md`) for user review. Do NOT add them directly to ROADMAP.md.
+6. **Verify before adding:** When pulling items from deleted planning docs, research reports, or review reports, check the actual source code to confirm the item was NOT already implemented. Stale planning docs often describe work that was completed but the doc was never deleted.
 
 ## Status transitions
 
@@ -47,9 +49,11 @@ Agents may move work to `Ready for Review` but must not mark `Complete` unless:
 
 ## Guardrails
 
-- Avoid creating duplicate task systems.
+- Avoid creating duplicate task systems — `ROADMAP.md` is the canonical lifecycle surface.
 - Preserve chronological auditability of updates.
 - Escalate unresolved blockers instead of masking them.
+- **Staging gate:** Candidate items discovered during doc cleanup or audits that are NOT explicit user requests go to a staging document (e.g., `docs/potential-roadmap-items.md`) for user review. Do NOT add them to ROADMAP.md until approved.
+- **Verify before adding:** When pulling items from deleted planning docs or research reports, check the actual source code to confirm the item was NOT already implemented. Stale planning docs often describe completed work.
 
 ## Common Pitfalls
 
@@ -57,6 +61,7 @@ Agents may move work to `Ready for Review` but must not mark `Complete` unless:
 2. **Marking Complete without validation** — Work is not complete without both user confirmation and validation evidence.
 3. **Losing decision context** — When updating status, preserve the reasoning for previous decisions in the entry.
 4. **Masking blockers** — If a task is blocked, flag it explicitly. Do not leave it in an ambiguous state.
+5. **Stale "Remaining Work" entries** — After completing fixes, check ROADMAP.md remaining work section for items that were just resolved. Remove them or move to Completed. Planning docs often describe bugs that the completed work already addressed.
 
 ## Verification Checklist
 
@@ -66,3 +71,4 @@ Agents may move work to `Ready for Review` but must not mark `Complete` unless:
 - [ ] Blockers are explicitly flagged, not masked
 - [ ] Entries are traceable to implementation evidence
 - [ ] No duplicate task systems created
+- [ ] Stale "Remaining Work" items from just-completed fixes removed
