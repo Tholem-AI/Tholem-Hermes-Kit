@@ -8,7 +8,7 @@ A safety-first runtime framework for Hermes-based project execution. Ported from
 |-----------|-------|---------|
 | Governance | `AGENTS.md` | Always-on rules for safety, quality, execution lifecycle |
 | Agents | `agents/` | 4 role-specific SKILL.md files (research, plan, execute, review) |
-| Skills | `skills/` | 4 workflow SKILL.md files (bootstrap, RIPER orchestration, roadmap, docs) |
+| Skills | `skills/` | 4 workflow SKILL.md files + `skills/references/` (canonical home for general-purpose reusable references; project-specific/narrow references remain in their original `skills/*/references/` subdirectories per guardrails — see ROADMAP.md for full classification) |
 | Hooks | `hooks/scripts/` | Shell scripts for automation patterns |
 | Docs | `docs/` | User-facing guides and reference |
 
@@ -49,6 +49,7 @@ The kit has three layers of operation:
 - [Using Automation](docs/using-hooks.md) — Hook scripts and Hermes equivalents
 - [RIPER Workflow](docs/riper-with-subagents.md) — Phase-driven orchestration
 - [Bootstrap Flow](docs/bootstrap-flow.md) — Requirements-driven setup
+- [ROADMAP](ROADMAP.md) — Kit lifecycle checkpoints, hygiene status, and self-reference (condensed; see also `~/.hermes/plans/` for detailed 2026-06-08 hygiene execution evidence + classification)
 - [Contributing](CONTRIBUTING.md) — Maintainer expectations
 
 ## Original Cursor Kit

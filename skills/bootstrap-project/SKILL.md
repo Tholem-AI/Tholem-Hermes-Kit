@@ -80,7 +80,7 @@ Bootstrap **never** applies changes silently. The user must:
 ## Reference files
 
 - `templates/AGENTS.md` — governance template for project-scoped AGENTS.md. Adapt the placeholders before writing.
-- `references/writing-permissive-governance.md` — guide for writing constraints that describe current state without blocking development.
+- `../references/writing-permissive-governance.md` — guide for writing constraints that describe current state without blocking development.
 
 Do NOT write project-specific conventions, bug notes, or session artifacts into the Kit's shared skill directory (e.g., `skills/bootstrap-project/references/`). Those files pollute the Kit for all users. Project-specific documentation belongs in the target project's `docs/` directory.
 

@@ -50,4 +50,4 @@ Advantage over `node --check`: validates actual runtime behavior — phase trans
 
 ## Related
 
-- `references/html-embedded-js-refactoring-verification.md` — structural verification post-refactor
+- `html-embedded-js-refactoring-verification.md` — structural verification post-refactor

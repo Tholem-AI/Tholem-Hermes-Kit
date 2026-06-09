@@ -85,6 +85,22 @@ The kit provides the following skills. They do NOT auto-trigger — invoke them 
 - `docs/` — User-facing guidance and reference material
 - `hooks/` — Shell scripts for automation patterns (invoked via `terminal()`, `cronjob()`, or `execute_code()`)
 
+## File Search Protocol
+
+To prevent errors, truncation, repeated failures, and token-wasting tool loops when using `search_files`:
+
+- The `pattern` parameter is passed as a **regex** to ripgrep. Escape special characters for literal matches (e.g. `golem\.html`, `AGENTS\.md`, `\.py`).
+- Always supply `file_glob` (e.g. `"*.py"`, `"*.md"`, `"*.html"`) to scope the search.
+- Narrow with `path` (subdirectory preferred over root) rather than broad searches.
+- Prefer `target="files"` or `output_mode="files_only"` for file discovery. Use content search only when matches + context are required.
+- Set a low `limit` (20–50) to avoid noise and truncation.
+- Explicitly avoid `.hermes/`, `.git/`, caches, `node_modules`, and large generated files by narrowing `path`.
+- If `search_files` returns zero results, errors, or requires more than two calls on the same task, **immediately switch** to the terminal fallback:
+  `terminal("rg --glob '!.hermes/**' --glob '!.git/**' 'pattern' -n --type py")` (adjust globs and type as needed).
+- Do not enter retry loops with `search_files`. Change strategy (narrow scope or fallback) after the second failure.
+
+This protocol applies to all agent sessions (research, planning, execution, review).
+
 ## Testing-phase disclaimer
 
 This framework intentionally changes default agent behavior through custom rules, agents, skills, and optional hooks. Outputs can be unsuitable without review. You are responsible for validating generated changes before applying them in your project. See `LICENSE` for legal terms and limitations.

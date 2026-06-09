@@ -81,9 +81,8 @@ for(var i=0; i<30; i++) {
 - Bug is deterministic and reproducible in code (off-by-one, boundary conditions)
 - Fix is a small surgical edit (not a systemic redesign)
 - Combined with research-agent for evidence, executor-agent for patch
-
+- Combined with research-agent for evidence, executor-agent for patch
 ## See Also
-
-- `references/browser-physics-verification.md` — runtime frame-by-frame testing when browser IS available
-- `references/one-way-platform-and-entity-landing.md` — detailed platform/entity collision patterns
+- `../riper-orchestrator/references/browser-physics-verification.md` — runtime frame-by-frame testing when browser IS available
+- `../riper-orchestrator/references/one-way-platform-and-entity-landing.md` — detailed platform/entity collision patterns
 - `html5-game-physics-debugging` skill — runtime debugging with browser console

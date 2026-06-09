@@ -188,18 +188,19 @@ See also the "Special case: Kit hygiene / reference classification tasks" sectio
 ## Session Reference
 
 ### Core / Process & Tooling References
-- `references/executor-timeout-prevention.md` — prevent and recover from executor-agent timeouts on large file rewrites
-- `references/single-file-html-js-syntax-validation.md` — extract and validate embedded JS syntax in single-file HTML apps using node --check
-- `references/browser-post-refactor-verification.md` — verify single-file HTML app integrity after refactoring (function counts, state, JS syntax)
+- `../references/executor-timeout-prevention.md` — prevent and recover from executor-agent timeouts on large file rewrites
+- `../references/single-file-html-js-syntax-validation.md` — extract and validate embedded JS syntax in single-file HTML apps using node --check
+- `../references/browser-post-refactor-verification.md` — verify single-file HTML app integrity after refactoring (function counts, state, JS syntax)
 - `references/process-audit-2026-05-16.md` — historical process notes
+- `references/file-search-protocol.md` — mandatory protocol for reliable use of `search_files` (regex escaping, file_glob, path narrowing, low limits, immediate terminal fallback on zero results or repeated failure). Applies to all RIPER phases. See also the kit hygiene special case below.
 
 ### Canvas / Game / Interactive Animation References
 - `references/riper-pitfalls-html-canvas-js-games.md` — **consolidated domain-specific pitfalls** extracted from this SKILL.md (load selectively for canvas/game work only)
 - `references/game-loop-state-debugging.md` — audit all callers when modifying shared application state variables
 - `references/hi-dpi-canvas-rendering.md` — coordinated Hi-DPI canvas rendering pattern (backing store, layout size, context transform)
 - `references/browser-physics-verification.md` — frame-by-frame physics testing, collision function probing, and separate-axis collision debugging patterns
-- `references/static-physics-analysis.md` — source-code tracing of physics bugs when browser vision unavailable (off-by-one, boundary conditions, collision cycles)
-- `references/html-embedded-js-refactoring-verification.md` — verify JS syntax, old pattern elimination, and new pattern presence for single-file HTML apps after multi-slice refactoring
+- `../references/static-physics-analysis.md` — source-code tracing of physics bugs when browser vision unavailable (off-by-one, boundary conditions, collision cycles)
+- `../references/html-embedded-js-refactoring-verification.md` — verify JS syntax, old pattern elimination, and new pattern presence for single-file HTML apps after multi-slice refactoring
 - `references/chamber-diff-parsing-patterns.md` — grid parser specifics (see the canvas pitfalls reference for context)
 - `references/magical-wall-debugging.md`
 - `references/one-way-platform-and-entity-landing.md`
@@ -218,7 +219,17 @@ When the task is cleaning or reorganizing the Tholem Hermes Kit itself:
 - Git, commit decisions, and final reference selection are always user-controlled.
 - Every handoff must contain an explicit "general-purpose (commit)" vs "project-specific (untouched)" classification list.
 - Never move or delete references until the user approves the final list post-review.
-This guardrail applies to any future Kit hygiene work.
+Future agents performing hygiene on workflow skills should proactively watch for this bloat signal and apply the same extraction. See also `hermes-agent-skill-authoring` for the class-level guidance on skill size and references/ splits.
+
+**Observed tool and execution patterns (2026-06 kit hygiene under full RIPER)**
+
+During the reference classification + canonical relocation hygiene on the Tholem-Hermes-Kit (using the full associated skills: research-agent, planner-agent, executor-agent, reviewer-agent, documentation-maintainer, roadmap-updater):
+- `search_files` frequently returned 0 results / empty matches for valid content (references/ mentions in SKILL.md, specific ref filenames, AGENTS patterns, structure keywords) even with path/file_glob limits. This is common on /mnt/ WSL mounts and git-heavy kit trees. **Always parallel with terminal** (`grep -rn`, `find ... -prune .git`, `ls`, combined with `read_file` offset/limit) for all discovery, cross-ref audits, and post-edit verification. Never rely on search_files "no matches" alone.
+- `patch` tool often failed with "path required" parse errors or injected "LINE|CONTENT|" prefixes when old_string came from read_file output. Recovery: fall back to `terminal` `sed -i 's|clean-old|clean-new|g' file`, then immediately re-verify with `grep -n`, small `read_file`, and the plan's ls/grep/read gates.
+- Detailed plans/handoffs/evidence land in `~/.hermes/plans/` (Hermes-managed). Condense lasting decisions, the explicit classification lists, and structure changes into in-kit `ROADMAP.md` (create if absent) + updates to `docs/README.md` / `README.md` via the mandatory close skills.
+- Every handoff (research, plan, execute, review) + final must embed the full explicit lists: **GENERAL-PURPOSE (commit to canonical `skills/references/` for github share)** vs **PROJECT-SPECIFIC / NARROW (untouched per guardrails)**. This was executed across all phases and is now reinforced.
+
+See `references/kit-hygiene-tool-fallbacks.md` for the full concrete patterns, commands, and examples from the session. Apply them on future kit hygiene work to stay compliant with file-ops-only guardrails and the target class-level + references/ library shape.
 
 **Example of pitfalls consolidation (2026-06 session):** User flagged that the Common Pitfalls section had become dominated by a huge number of HTML canvas / single-file JS game specifics (RTL text, Hi-DPI coordination, sequenceState phases, narrative pacing requiring 3s+ hold, gravity-drift collision false positives, grid parser IIFE ordering, rAF lifecycle, etc.) that are "unlikely to arise in development not involving a html canvas/js game." 
 
