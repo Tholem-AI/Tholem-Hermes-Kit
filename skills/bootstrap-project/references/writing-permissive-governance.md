@@ -7,36 +7,36 @@ Governance documents describe current state and guard against high-impact change
 ## AGENTS.md safety rules — allow by default, block only architecture
 
 **Bad** (blocks all code changes):
-> "Do not modify golem.html without user approval for structural changes."
+> "Do not modify SOURCE_FILE.html without user approval for structural changes."
 
 **Good** (allows normal work, blocks architecture):
-> "Do not modify golem.html for architectural changes (splitting files, changing module system, refactoring game loop) without user approval. Normal feature work, bug fixes, and chamber edits are allowed."
+> "Do not modify SOURCE_FILE.html for architectural changes (splitting files, changing module system, refactoring application loop) without user approval. Normal feature work, bug fixes, and domain-specific edits are allowed."
 
 Rule: every safety constraint must have an explicit allow clause for normal development.
 
 ## Project constraints — describe state, not prohibition
 
 **Bad** (hard rule):
-> "Canvas: 800x480 pixels, 32x32 tiles, 25x15 grid per chamber."
+> "Canvas: 800x480 pixels, 32x32 tiles, 25x15 grid per level."
 
 **Good** (current state + permission to differ):
-> "Current canvas: 800x480 pixels, 32x32 tiles. Existing chambers use a 25x15 grid — new chambers or UI overlays may differ."
+> "Current canvas: 800x480 pixels, 32x32 tiles. Existing levels use a 25x15 grid — new levels or UI overlays may differ."
 
 **Bad** (prohibition):
-> "12 tile types (AIR through PUSH_SPAWN). Adding new tile types requires approval."
+> "12 grid cell types (AIR through SPAWN_POINT). Adding new cell types requires approval."
 
 **Good** (current state + governance referral):
-> "Current tile set: 12 types (AIR through PUSH_SPAWN). Adding new tile types requires approval via governance rule 1."
+> "Current cell set: 12 types (AIR through SPAWN_POINT). Adding new cell types requires approval via governance rule 1."
 
 Rule: use "Current [X]: [value]" language. Use "via governance rule 1" instead of repeating "requires approval."
 
 ## Design constraints — scope to existing components
 
 **Bad** (blocks all new design):
-> "4-glyph sequential progression chain. Do not break the grant-then-use pattern."
+> "4-step sequential progression chain. Do not break the grant-then-use pattern."
 
 **Good** (protects existing, allows extension):
-> "Existing progression: 4-glyph grant-then-use chain across chambers 0-4. New chambers or abilities should maintain or extend this pattern — do not break existing chambers."
+> "Existing progression: 4-step grant-then-use chain across levels 0-4. New levels or abilities should maintain or extend this pattern — do not break existing levels."
 
 Rule: protect what exists; allow extension. Never use "do not break [pattern]" without scoping it to existing components.
 
@@ -46,7 +46,7 @@ Rule: protect what exists; allow extension. Never use "do not break [pattern]" w
 > "No external assets — all visuals are procedurally drawn. Adding image/sprite assets requires approval."
 
 **Good** (reads as a current-state observation):
-> "No external assets — all visuals are currently procedurally drawn (Canvas 2D primitives). Adding image/sprite assets would change the asset model."
+> "No external assets — all visuals are currently procedurally drawn. Adding image/sprite assets would change the asset model."
 
 Rule: state what IS, not what MUST NOT be. The "requires approval" language is redundant when governance rule 1 already exists.
 
@@ -54,7 +54,7 @@ Rule: state what IS, not what MUST NOT be. The "requires approval" language is r
 
 Use "(Current State)" section headers and "(existing [components])" qualifiers:
 
-> "Grid dimensions: 25 columns x 15 rows (existing chambers)"
+> "Grid dimensions: 25 columns x 15 rows (existing levels)"
 
 This prevents agents from treating these as universal requirements for new components.
 

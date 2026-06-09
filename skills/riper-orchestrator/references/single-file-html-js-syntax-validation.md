@@ -2,7 +2,7 @@
 
 ## Problem
 
-`node --check` cannot parse `.html` files directly — it only validates pure JS. Single-file games/apps embed JS inside `<script>` tags.
+`node --check` cannot parse `.html` files directly — it only validates pure JS. Single-file HTML applications embed JS inside `<script>` tags.
 
 ## Solution
 
@@ -28,9 +28,9 @@ if match:
 
 ## Runtime verification in browser
 
-After `node --check` passes, serve the file locally and test game logic via `browser_console(expression=...)` — this runs arbitrary JS in the page context with full access to globals, DOM, and game state.
+After `node --check` passes, serve the file locally and test application logic via `browser_console(expression=...)` — this runs arbitrary JS in the page context with full access to globals, DOM, and application state.
 
-Pattern (single-file HTML5 canvas game):
+Pattern (single-file HTML5 canvas application):
 
 1. Start local server: `python3 -m http.server <port>` (background)
 2. Navigate: `browser_navigate(url='http://localhost:<port>/file.html')`
@@ -39,7 +39,7 @@ Pattern (single-file HTML5 canvas game):
 5. Test state machines: mutate globals and step through logic:
    ```js
    // Simulate 180 frames of a phase transition
-   for(let i=0;i<180;i++) { gameLoopTick(); }
+   for(let i=0;i<180;i++) { applicationTick(); }
    queue[0].phase  // should have advanced
    ```
 6. Test queue/deque behavior: push items, run ticks, verify shift

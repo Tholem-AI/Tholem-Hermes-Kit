@@ -1,6 +1,6 @@
 # Executor-Agent Timeout Prevention
 
-**Source:** Session analysis of golem.html RIPER refactor timeout (2026-05-16)
+**Source:** Session analysis of large single-file refactor timeout (2026-05-16)
 **Updated:** 2026-05-16 — sequential delegation preference, 1200s timeout
 
 ## Configuration
